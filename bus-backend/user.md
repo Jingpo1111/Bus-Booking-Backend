@@ -161,3 +161,184 @@ npm test                                                  # run the tests
 - No route **requires** the token yet. The next step is a "guard" that checks it, for example for a `GET /auth/me` route.
 - No logout, refresh token, password reset or email verification.
 - No limit on how many times someone can try to log in.
+
+---
+
+## 8. Explained again, slowly
+
+### 8.1 Think of a bus ticket office
+
+| In real life | In your code |
+|---|---|
+| The customer | The client (browser, app, curl) |
+| The staff member who checks your form is filled in | DTO + `ValidationPipe` |
+| The counter you walk up to | Controller |
+| The clerk who decides what to do | `AuthService` |
+| The person who looks after the customer records | `UsersService` |
+| The key to the records room | `PrismaService` |
+| The records room | PostgreSQL |
+| A stamped day pass | The access token (JWT) |
+
+**Register** = "I am new. Please make a record for me."
+**Login** = "I already have a record. Here is proof. Please give me a day pass."
+
+### 8.2 HTTP in one minute
+
+A request has these parts:
+
+```text
+POST /auth/login                    <- method + path
+Content-Type: application/json      <- header: "my body is JSON"
+
+{"email":"a@test.com","password":"secret123"}    <- body
+```
+
+- `POST` means "I am sending data".
+- The response has a **status code** and a body.
+
+| Code | Meaning | When you see it here |
+|---|---|---|
+| 200 | OK | Login worked |
+| 201 | Created | Register worked |
+| 400 | Bad request | Input broke a rule |
+| 401 | Unauthorized | Wrong email or password |
+| 409 | Conflict | Email already registered |
+| 500 | Server error | Something broke, often the database is not running |
+
+### 8.3 The controller
+
+From `src/auth/auth.controller.ts`:
+
+```ts
+@Controller('auth')                  // every URL here starts with /auth
+export class AuthController {
+  constructor(private readonly auth: AuthService) {}   // Nest gives us the service
+
+  @Post('login')                     // POST /auth/login
+  @HttpCode(200)                     // answer 200 (a POST gives 201 by default)
+  login(@Body() body: LoginDto) {    // take the JSON body
+    return this.auth.login(body.email, body.password); // pass the work on
+  }
+}
+```
+
+The controller only **receives and passes on**. It does not know about passwords or the database.
+
+### 8.4 Dependency injection
+
+Without it, you would build everything yourself:
+
+```ts
+const prisma = new PrismaService();
+const users = new UsersService(prisma);
+const auth = new AuthService(users, hasher, tokens);
+```
+
+With Nest, you only say **what you need**:
+
+```ts
+constructor(private readonly users: UsersService) {}
+```
+
+Nest reads this, creates the object once, and gives it to you. Benefits:
+
+- Less setup code.
+- Everyone shares the same database connection.
+- In tests, you can give a **fake** `UsersService`, so no real database is needed.
+
+If Nest says `can't resolve dependencies`, check the module: the service must be in `providers`, or come from an imported module that `exports` it.
+
+### 8.5 The register logic
+
+From `src/auth/auth.service.ts` (shortened):
+
+```ts
+const passwordHash = await this.passwordHasher.hash(password);  // 1. hide the password
+try {
+  const user = await this.users.create(email, passwordHash);    // 2. save it
+  return { id: user.id, email: user.email, createdAt: user.createdAt }; // 3. safe fields only
+} catch (error) {
+  // 4. if the database says "email already used" (P2002), answer 409
+}
+```
+
+Why not first ask "does this email exist?" and then save? Two requests at the same moment could both get "no". The database's unique rule cannot be tricked this way.
+
+### 8.6 The login logic
+
+```ts
+const user = await this.users.findByEmail(email);          // 1. find the record
+const valid = await this.passwordHasher.verify(
+  password,                                                 // what was typed
+  user?.passwordHash,                                       // what was saved
+);
+if (!user || !valid) {
+  throw new UnauthorizedException('Invalid email or password');  // 2. refuse
+}
+return this.tokens.issue(String(user.id), { method: 'password' }); // 3. give the pass
+```
+
+- `user?.passwordHash` means "if there is a user, take the hash; if not, use `undefined`".
+- Even with no user, `verify()` still does the slow work. So an attacker cannot learn which emails exist by timing the answer.
+- `throw` stops the function. Nest turns the exception into the `401` response.
+
+### 8.7 `async` and `await`
+
+Talking to the database and hashing take time. `await` means "wait for the result before going to the next line". Meanwhile the server can serve other users. A function that uses `await` must be marked `async`.
+
+If you forget `await` on `verify()`, `valid` is a Promise, which always counts as true. Then **any password would work**. Be careful with this.
+
+### 8.8 Hash and token are different things
+
+| | Password hash | Access token |
+|---|---|---|
+| Purpose | Check the password | Prove you already logged in |
+| Saved where | Database | By the client |
+| Sent to the client | Never | Yes |
+| Can be reversed | No | The payload can be read by anyone |
+| Expires | No | After 1 day |
+
+Why a token? HTTP does not remember you between requests. Instead of sending the password every time, the client sends the token:
+
+```text
+Authorization: Bearer <accessToken>
+```
+
+Your app does **not check this header yet**, because no route is protected.
+
+### 8.9 One login, from start to end
+
+```text
+1. Client sends  POST /auth/login  {"email":" A@Test.com ","password":"secret123"}
+2. LoginDto      cleans the email to "a@test.com" and checks the rules
+3. Controller    calls auth.login(...)
+4. AuthService   asks users.findByEmail("a@test.com")
+5. UsersService  asks Prisma, Prisma runs a SELECT in PostgreSQL
+6. AuthService   verifies the password against the saved hash
+7. TokenService  signs a token with JWT_SECRET
+8. Client gets   200 {"accessToken":"eyJ...","expiresIn":86400}
+```
+
+### 8.10 Words to remember
+
+| Word | Short meaning |
+|---|---|
+| Endpoint / route | A method and URL the API answers |
+| Request body | The data the client sends |
+| DTO | The shape and rules of that data |
+| Controller | Receives requests |
+| Service | Does the logic |
+| Module | Groups them together |
+| Hash | One-way scrambled password |
+| JWT | Signed pass with an expiry time |
+| ORM | A tool like Prisma that talks to the database for you |
+| Migration | A saved change to the database tables |
+
+### 8.11 How to learn it yourself
+
+1. Start the database and the app.
+2. Add `console.log('login called', email);` at the top of `login()` in `AuthService`. Never log the password.
+3. Send a login request and watch the terminal.
+4. Send a bad email. Notice your log does **not** appear, because validation stopped the request first.
+5. Run `npx prisma studio --config prisma7.config.ts` to see the `User` table.
+6. Remove the log when you finish.
