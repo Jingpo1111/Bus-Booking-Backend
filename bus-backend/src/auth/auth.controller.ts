@@ -9,7 +9,7 @@ export class AuthController {
 
   @Post('register')
   register(@Body() body: RegisterDto) {
-    return this.auth.register(body.email, body.password);
+    return this.auth.register(body.email, body.password, body.username);
   }
 
   @Post('login')

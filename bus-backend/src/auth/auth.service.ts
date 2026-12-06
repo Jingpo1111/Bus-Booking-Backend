@@ -15,10 +15,10 @@ export class AuthService {
     private readonly tokens: TokenService,
   ) {}
 
-  async register(email: string, password: string) {
+  async register(email: string, password: string, username: string) {
     const passwordHash = await this.passwordHasher.hash(password);
     try {
-      const user = await this.users.create(email, passwordHash);
+      const user = await this.users.create(email, passwordHash, username);
       // Never return the password hash.
       return { id: user.id, email: user.email, createdAt: user.createdAt };
     } catch (error) {

@@ -9,9 +9,9 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { email } });
   }
 
-  create(email: string, passwordHash: string) {
+  create(email: string, passwordHash: string,username: string) {
     return this.prisma.user.create({
-      data: { email, passwordHash },
+      data: { email, passwordHash, username },
     });
   }
 }

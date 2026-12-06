@@ -146,6 +146,10 @@ npx prisma generate --config prisma7.config.ts            # create the Prisma cl
 npx prisma migrate deploy --config prisma7.config.ts      # create the tables
 npm run start:dev                                         # start the app
 npm test                                                  # run the tests
+
+
+npx prisma migrate dev --name add_route --config prisma7.config.ts  #after change or edit or add new
+npx prisma generate --config prisma7.config.ts
 ```
 
 ## 6. Practice, to check you understand

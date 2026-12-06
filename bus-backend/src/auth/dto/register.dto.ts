@@ -8,7 +8,9 @@ export class RegisterDto {
   @Transform(normalizeEmail)
   @IsEmail()
   email: string;
-
+  @IsString()
+  @MaxLength(128)
+  username: string;
   @IsString()
   @MinLength(6)
   @MaxLength(128)
