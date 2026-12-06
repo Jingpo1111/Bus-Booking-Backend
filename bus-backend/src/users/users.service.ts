@@ -9,7 +9,15 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { email } });
   }
 
-  create(email: string, passwordHash: string,username: string) {
+  /** For the token check: the user without the password hash. */
+  findById(id: number) {
+    return this.prisma.user.findUnique({
+      where: { id },
+      select: { id: true, email: true, username: true, createdAt: true },
+    });
+  }
+
+  create(email: string, passwordHash: string, username: string) {
     return this.prisma.user.create({
       data: { email, passwordHash, username },
     });

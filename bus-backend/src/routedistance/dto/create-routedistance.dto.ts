@@ -1,8 +1,6 @@
 import { Transform } from 'class-transformer';
+import { trim } from '../../common/utils/transforms';
 import { IsInt, IsNotEmpty, IsString, MaxLength, Min } from 'class-validator';
-
-export const trim = ({ value }: { value: unknown }) =>
-  typeof value === 'string' ? value.trim() : value;
 
 export class CreateRoutedistanceDto {
   @Transform(trim)

@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
-import { normalizeEmail } from './register.dto';
+import { normalizeEmail } from '../../common/utils/transforms';
 
 export class LoginDto {
   @Transform(normalizeEmail)

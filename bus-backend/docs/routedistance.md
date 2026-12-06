@@ -47,14 +47,13 @@ The migration that created this table is in `prisma/migrations/..._add_route/`.
 | `src/routedistance/routedistance.service.ts` | The logic. Calls Prisma and turns database errors into HTTP errors. |
 | `src/routedistance/dto/create-routedistance.dto.ts` | Rules for the create request. |
 | `src/routedistance/dto/update-routedistance.dto.ts` | Rules for the update request. All fields are optional. |
-| `src/routedistance/routedistance.service.spec.ts` | Tests for the service. |
-| `src/routedistance/routedistance.controller.spec.ts` | A basic test for the controller. |
 
 Other files it depends on:
 
 | File | Why |
 |---|---|
 | `src/prisma/prisma.service.ts` | The database connection. `PrismaModule` is global, so no import is needed. |
+| `src/common/utils/transforms.ts` | Shared input cleaners (`trim`) used by the DTOs. |
 | `src/app.module.ts` | Registers `RoutedistanceModule` and the `ValidationPipe`. |
 
 ## 4. The 5 endpoints
@@ -81,7 +80,8 @@ Base URL: `http://127.0.0.1:3000`
 
 1. Start the database and the app: `docker compose up -d`, then `npm run start:dev`.
 2. For every request with a body, choose **Body -> raw -> JSON**. Without it, the server cannot read the data.
-3. Use these requests in order:
+3. **Log in first.** Send `POST /auth/login`, copy the `accessToken`, then in every `/routedistance` request open the **Authorization** tab, choose **Bearer Token** and paste it. Without a token you get 401.
+4. Use these requests in order:
 
 | Step | Request | Expect |
 |---|---|---|
@@ -149,8 +149,8 @@ Example: add `price` to a route.
 1. Add the field to `model Route` in `prisma/schema.prisma`. If the table already has rows, make it optional (`Int?`) or give it a default (`@default(0)`).
 2. Migrate:
    ```bash
-   npx prisma migrate dev --name add_route_price --config prisma7.config.ts
-   npx prisma generate --config prisma7.config.ts
+   npx prisma migrate dev --name add_route_price
+   npx prisma generate
    ```
 3. Add the field with a decorator to both DTO files.
 4. Pass it in `create` and `update` in `routedistance.service.ts`.
@@ -158,7 +158,7 @@ Example: add `price` to a route.
 
 ## 9. Not built yet
 
-- **These routes are not protected.** Anyone can create and delete routes. The next step is to require the login token.
+- **Every logged-in user can create and delete routes.** The token check is on, but there are no roles yet. Later, only an admin should be able to change routes (see `docs/security.md`, section 2b).
 - **No pagination.** `GET /routedistance` returns every route. Add `skip` and `take` when the list grows.
 - **Distance has no unit.** Decide on km and say so in your docs.
 - **Delete is permanent.** Later, when bookings refer to a route, deleting it may need to be blocked.

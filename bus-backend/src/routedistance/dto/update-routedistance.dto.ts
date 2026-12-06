@@ -7,7 +7,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { trim } from './create-routedistance.dto';
+import { trim } from '../../common/utils/transforms';
 
 export class UpdateRoutedistanceDto {
   @IsOptional()
