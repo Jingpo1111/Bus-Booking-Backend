@@ -4,9 +4,9 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output       = "../src/generated/prisma"
-  moduleFormat = "cjs"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
   importFileExtension = ""
 }
 
@@ -14,17 +14,77 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id           Int      @id @default(autoincrement())
-  email        String   @unique
-  username     String?
-  passwordHash String 
-  createdAt    DateTime @default(now())
+enum Role {
+  ADMIN
+  MEMBER
 }
 
-model Route{
-  id           Int      @id @default(autoincrement())
-  routeName    String   @unique
-  distance     Int      
-  createdAt    DateTime @default(now())
+enum TripStatus {
+  SCHEDULED
+  CANCELLED
+  COMPLETED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  username     String?
+  passwordHash String
+  role         Role      @default(MEMBER)
+  createdAt    DateTime  @default(now())
+  bookings     Booking[]
+}
+
+model Route {
+  id        Int      @id @default(autoincrement())
+  routeName String   @unique
+  distance  Int
+  createdAt DateTime @default(now())
+  trips     Trip[]
+}
+
+model Bus {
+  id          Int      @id @default(autoincrement())
+  plateNumber String   @unique
+  type        String
+  totalSeats  Int
+  createdAt   DateTime @default(now())
+  trips       Trip[]
+}
+
+model Trip {
+  id          Int        @id @default(autoincrement())
+  routeId     Int
+  busId       Int
+  departureAt DateTime
+  arrivalAt   DateTime
+  price       Int
+  status      TripStatus @default(SCHEDULED)
+  createdAt   DateTime   @default(now())
+  route       Route      @relation(fields: [routeId], references: [id])
+  bus         Bus        @relation(fields: [busId], references: [id])
+  bookings    Booking[]
+
+  @@index([routeId, departureAt])
+  @@index([busId])
+}
+
+model Booking {
+  id         Int           @id @default(autoincrement())
+  userId     Int
+  tripId     Int
+  seatNumber Int
+  status     BookingStatus @default(CONFIRMED)
+  createdAt  DateTime      @default(now())
+  user       User          @relation(fields: [userId], references: [id])
+  trip       Trip          @relation(fields: [tripId], references: [id])
+
+  // The same seat cannot be booked twice on a trip.
+  @@unique([tripId, seatNumber])
+  @@index([userId])
 }

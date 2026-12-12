@@ -1,20 +1,25 @@
 import { Module, ValidationPipe } from '@nestjs/common';
 import { APP_PIPE } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RoutedistanceModule } from './routedistance/routedistance.module';
+import { BusesModule } from './buses/buses.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    // Members: 30 requests per minute on guarded controllers.
+    ThrottlerModule.forRoot({ throttlers: [{ ttl: 60000, limit: 30 }] }),
     AuthModule,
     UsersModule,
     PrismaModule,
     RoutedistanceModule,
+    BusesModule,
   ],
   controllers: [AppController],
   providers: [

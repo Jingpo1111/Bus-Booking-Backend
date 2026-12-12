@@ -127,7 +127,7 @@ Postman: add the header `Authorization: Bearer <accessToken>`.
 
 Read the current user in a controller with `@CurrentUser()`.
 
-### 2b. Roles (not in your project yet)
+### 2b. Roles (in your project)
 
 Your `User` has no `role` column yet. Add one, then write a guard:
 
@@ -157,7 +157,7 @@ remove(@Param('id', ParseIntPipe) id: number) { /* ... */ }
 
 Now only an admin can delete a route. Right now **any logged-in user** can, because there are no roles yet.
 
-### 2c. Rate limiting (not in your project yet)
+### 2c. Rate limiting (in your project, on /routedistance)
 
 Stops someone from trying thousands of passwords. It is a guard too.
 
@@ -355,7 +355,7 @@ export class SafeExceptionFilter implements ExceptionFilter {
 | Step | Status in your project |
 |---|---|
 | 1. Middleware | not used. `helmet` and CORS are missing |
-| 2. Guard | **done: login token required. Not yet: roles, rate limit** |
+| 2. Guard | **done: login token, roles (admin / member), rate limit for members on /routedistance. Not yet: rate limit on login** |
 | 3. Interceptor (before) | not used |
 | 4. Pipe | done: `ValidationPipe`, DTOs, `ParseIntPipe` |
 | 5. Controller | done: thin controllers |
@@ -370,9 +370,9 @@ Also done outside the 7 steps:
 ## 9. What to do next, in order
 
 1. ~~Guard the routes (2a)~~ done.
-2. **Rate limit login (2c).** Stops password guessing. It is the biggest gap today.
-3. **Add `helmet` and CORS (1).** Two small lines in `main.ts`.
-4. **Add roles (2b)** when you need an admin who manages routes, and normal users who only read them.
+2. ~~Roles and member rate limit~~ done for `/routedistance`.
+3. **Rate limit login (2c).** Stops password guessing. It is the biggest gap today.
+4. **Add `helmet` and CORS (1).** Two small lines in `main.ts`.
 5. **Production:** use a long random `JWT_SECRET`, use HTTPS, and keep the database port closed to the internet.
 
 ## 10. Quick words

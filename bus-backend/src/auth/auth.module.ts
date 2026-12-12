@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthenticationModule } from '@nestjs/authentication';
+import { AuthorizationModule } from '@nestjs/authorization';
 import { ConfigService } from '@nestjs/config';
 import { UsersModule } from '../users/users.module';
 import { AuthController } from './auth.controller';
@@ -29,6 +30,8 @@ declare module '@nestjs/authentication' {
         refreshToken: false,
       }),
     }),
+    // After AuthenticationModule: it needs the logged-in user first.
+    AuthorizationModule.forRoot(),
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtAuth],

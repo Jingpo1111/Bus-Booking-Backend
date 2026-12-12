@@ -13,7 +13,13 @@ export class UsersService {
   findById(id: number) {
     return this.prisma.user.findUnique({
       where: { id },
-      select: { id: true, email: true, username: true, createdAt: true },
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        createdAt: true,
+        role: { select: { name: true } },
+      },
     });
   }
 
