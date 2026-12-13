@@ -1,5 +1,13 @@
 # Register and Login: how it works
+1. Create the folders
+mkdir -p src/buses/dto
 
+2. Generate the files into that folder
+npx nest g module trip/trip --flat
+npx nest g controller trip/trip --flat --no-spec
+npx nest g service trip/trip --flat --no-spec
+npx nest g class trip/dto/create-trip.dto --flat --no-spec
+npx nest g class trip/dto/update-trip.dto --flat --no-spec
 ## 1. The big picture
 
 Your app is an **API**. A client (browser, mobile app, Postman, curl) sends a request with JSON, and the app sends JSON back.

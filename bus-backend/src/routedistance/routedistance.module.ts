@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { RoutedistanceController } from './routedistance.controller';
-import { RoutedistancePolicy } from './routedistance.policy';
+import { AccessPolicy } from '../common/policy/policy.policy';
 import { RoutedistanceService } from './routedistance.service';
 
 @Module({
   controllers: [RoutedistanceController],
-  providers: [RoutedistanceService, RoutedistancePolicy],
+  providers: [RoutedistanceService, AccessPolicy],
 })
 export class RoutedistanceModule {}

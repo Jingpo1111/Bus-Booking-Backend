@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { Can } from '@nestjs/authorization';
 import { MemberThrottlerGuard } from '../common/guards/member-throttler.guard';
-import { RoutedistancePolicy } from './routedistance.policy';
+import { AccessPolicy  } from '../common/policy/policy.policy';
 import { CreateRoutedistanceDto } from './dto/create-routedistance.dto';
 import { UpdateRoutedistanceDto } from './dto/update-routedistance.dto';
 import { RoutedistanceService } from './routedistance.service';
@@ -23,25 +23,25 @@ export class RoutedistanceController {
   constructor(private readonly routes: RoutedistanceService) {}
 
   @Post()
-  @Can(RoutedistancePolicy, 'manage') // admin only
+  @Can(AccessPolicy, 'manage') // admin only
   create(@Body() body: CreateRoutedistanceDto) {
     return this.routes.create(body);
   }
 
   @Get()
-  @Can(RoutedistancePolicy, 'read')
+  @Can(AccessPolicy, 'read')
   findAll() {
     return this.routes.findAll();
   }
 
   @Get(':id')
-  @Can(RoutedistancePolicy, 'read')
+  @Can(AccessPolicy, 'read')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.routes.findOne(id);
   }
 
   @Patch(':id')
-  @Can(RoutedistancePolicy, 'manage') // admin only
+  @Can(AccessPolicy, 'manage') // admin only
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateRoutedistanceDto,
@@ -50,7 +50,7 @@ export class RoutedistanceController {
   }
 
   @Delete(':id')
-  @Can(RoutedistancePolicy, 'manage') // admin only
+  @Can(AccessPolicy, 'manage') // admin only
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.routes.remove(id);
   }

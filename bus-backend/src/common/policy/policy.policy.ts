@@ -1,8 +1,8 @@
 import { Policy, type PolicyBefore } from '@nestjs/authorization';
-import type { AuthUser } from '../auth/auth-user.type';
+import type { AuthUser } from '../../auth/auth-user.type';
 
 @Policy()
-export class RoutedistancePolicy implements PolicyBefore<AuthUser> {
+export class AccessPolicy implements PolicyBefore<AuthUser> {
   // Admin passes every check below, including abilities added later.
   before(user: AuthUser | null) {
     if (user?.role.name === 'ADMIN') return true;

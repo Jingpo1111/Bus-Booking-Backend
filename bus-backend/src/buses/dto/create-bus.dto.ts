@@ -1,4 +1,4 @@
-import {IsString,IsNotEmpty} from 'class-validator';
+import {IsString,IsNotEmpty,IsInt} from 'class-validator';
 
 export class CreateBusDto {
   @IsString()
@@ -6,8 +6,10 @@ export class CreateBusDto {
   plateNumber: string;
 
   @IsString()
+  @IsNotEmpty()
   type: string;
 
-  @IsString()
-  totalSeats: string;
+  @IsInt()
+  @IsNotEmpty()
+  totalSeats: number;
 }
