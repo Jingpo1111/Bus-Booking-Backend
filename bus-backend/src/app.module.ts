@@ -10,6 +10,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { RoutedistanceModule } from './routedistance/routedistance.module';
 import { BusesModule } from './buses/buses.module';
 import { TripModule } from './trip/trip.module';
+import { BookingModule } from './booking/booking.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { TripModule } from './trip/trip.module';
     RoutedistanceModule,
     BusesModule,
     TripModule,
+    BookingModule,
   ],
   controllers: [AppController],
   providers: [

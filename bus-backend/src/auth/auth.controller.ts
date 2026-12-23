@@ -1,15 +1,23 @@
-import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common';
 import { CurrentUser, Public } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { AuthService } from './auth.service';
 import type { AuthUser } from './auth-user.type';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { MemberThrottlerGuard } from '../common/guards/member-throttler.guard';
+import { AccessPolicy } from '../common/policy/policy.policy';
 
+@UseGuards(MemberThrottlerGuard)
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
+  @Get()
+  @Can(AccessPolicy,'manage')
+  findAll(){
+    return this.auth.findAll();
+  }
   @Public() // no token needed
   @Post('register')
   register(@Body() body: RegisterDto) {

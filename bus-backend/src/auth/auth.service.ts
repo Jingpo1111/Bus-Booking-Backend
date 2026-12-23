@@ -6,15 +6,18 @@ import {
 import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { Prisma } from '../generated/prisma/client';
 import { UsersService } from '../users/users.service';
-
+import { PrismaService} from '../prisma/prisma.service';
 @Injectable()
 export class AuthService {
   constructor(
     private readonly users: UsersService,
     private readonly passwordHasher: PasswordHasher,
     private readonly tokens: TokenService,
+    private readonly prisma : PrismaService,
   ) {}
-
+  findAll(){
+    return this.prisma.user.findMany({orderBy: {id: 'asc'}});
+  }
   async register(email: string, password: string, username: string) {
     const passwordHash = await this.passwordHasher.hash(password);
     try {
